@@ -1,9 +1,9 @@
 name: Province Notify
-# 分省盯盘：每小时抓取并推送「江西 / 福建」的资费变化（仅移动 + 联通）
+# 分省盯盘：每小时抓取并推送「河北」的资费变化（仅移动 + 联通）
 #
 # 时刻表（北京时间）：
 #   抓取  每小时 :40（06:40 ~ 21:40）
-#   推送  每小时整点（07:00 ~ 22:00）——偶数点推江西，奇数点推福建
+#   推送  每小时整点（07:00 ~ 22:00）——每小时推河北
 #
 # 为什么拆成两个 job：抓取一轮约 15 分钟。若与推送串在一个任务里，推送会
 # 拖到整点后 15 分钟（08:15）。拆开后推送读的是 20 分钟前刚抓好的数据，
@@ -26,7 +26,7 @@ on:
         options: ["抓取并推送", "仅抓取", "仅推送"]
         default: "抓取并推送"
       provinces:
-        description: "手动指定省份（拼音逗号分隔，如 jiangxi,fujian；留空按当前时刻自动判断）"
+        description: "手动指定省份（拼音逗号分隔，如 hebei；留空默认河北）"
         type: string
         default: ""
 
@@ -52,12 +52,12 @@ jobs:
           python-version: '3.11'
       - run: pip install pycryptodome
 
-      - name: 抓取移动（江西 + 福建）
+      - name: 抓取移动（河北）
         run: |
           set -e
           cd pipelines/mobile
           echo "=== 移动抓取开始 $(date -u +%FT%TZ) ==="
-          TRACK_PROVINCES=jiangxi,fujian python3 -u main.py --once 2>&1 | tail -40
+          TRACK_PROVINCES=hebei python3 -u main.py --once 2>&1 | tail -40
           echo "--- 本轮移动快照 ---"
           ls -1 snapshots/*.json 2>/dev/null | head -8
 
@@ -70,7 +70,7 @@ jobs:
           cp -f data/*.json _prev/ 2>/dev/null || true
           # 只把本轮抓到的板块放进来，其余省份保持 data/ 现状（增量，不重建全量）
           rm -rf snapshots && mkdir -p snapshots
-          for s in quanguo jiangxi fujian; do
+          for s in quanguo hebei; do
             [ -f "pipelines/mobile/snapshots/$s.json" ] && cp -f "pipelines/mobile/snapshots/$s.json" "snapshots/$s.json" || true
           done
           echo "本轮快照板块: $(ls snapshots 2>/dev/null | tr '\n' ' ')"
@@ -78,17 +78,17 @@ jobs:
           python3 scripts/build_site.py 2>&1 | tail -25
           cp -f _site/data/*.json data/ 2>/dev/null || true
           # focus 构建只产出上面这几个板块，索引改由「扫描 data/ 全部文件」重建，
-          # 否则站点省份下拉会缩水到只剩这 3 个。
+          # 否则站点省份下拉会缩水到只剩这 2 个。
           python3 scripts/rebuild_latest.py 2>&1 | tail -12
           rm -rf _site _prev snapshots
 
-      - name: 抓取联通（江西 + 福建）
+      - name: 抓取联通（河北）
         run: |
           set -e
           echo "=== 联通抓取开始 $(date -u +%FT%TZ) ==="
           PYTHONPATH=pipelines python3 -u pipelines/unicom_pipeline.py \
             --prev-dir unicom/data --out-dir unicom/data \
-            --scopes quanguo,jiangxi,fujian 2>&1 | tail -25
+            --scopes quanguo,hebei 2>&1 | tail -25
 
       - name: 提交（只提交本轮涉及的板块文件）
         if: always()
@@ -98,7 +98,7 @@ jobs:
           # 只备份本轮会被改动的文件：其他省份文件留给远程最新版本，
           # 避免本任务（focus 抓取）覆盖掉全量抓取任务刚写入的其他省份数据。
           rm -rf /tmp/art && mkdir -p /tmp/art/data /tmp/art/unicom/data
-          for s in quanguo jiangxi fujian latest history; do
+          for s in quanguo hebei latest history; do
             cp -f "data/$s.json" "/tmp/art/data/" 2>/dev/null || true
             cp -f "unicom/data/$s.json" "/tmp/art/unicom/data/" 2>/dev/null || true
           done
@@ -176,9 +176,8 @@ jobs:
             PROVS="$MANUAL"
             echo "手动指定省份: $PROVS"
           else
-            # 与站长给定的时刻表一致：北京偶数点 → 江西，奇数点 → 福建
-            BJ_HOUR=$(TZ=Asia/Shanghai date +%H)
-            if [ $((10#$BJ_HOUR % 2)) -eq 0 ]; then PROVS="jiangxi"; else PROVS="fujian"; fi
+            # 只盯河北：每个整点都推 hebei
+            PROVS="hebei"
             echo "北京时间 $(TZ=Asia/Shanghai date '+%F %H:%M') → 推送省份: $PROVS"
           fi
           NOTIFY_PROVINCES="$PROVS" PROVINCE_SINCE_HOURS="2" python3 scripts/dingtalk_summary.py
