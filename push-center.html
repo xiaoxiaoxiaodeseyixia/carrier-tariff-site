@@ -243,7 +243,7 @@ code{
       </div>
       <div class="stepw" style="margin-top:8px">
         <div class="stept">第 2 步 · <b>填密钥</b></div>
-        <div class="tiny">进你 Fork 的仓库 → <b>Settings → Secrets and variables → Actions → New repository secret</b>，把你在上方「推送渠道」填的 Webhook 按名添加（<code>DINGTALK_WEBHOOK</code> / <code>FEISHU_WEBHOOK</code> / <code>WECOM_WEBHOOK</code> / SMTP 系列等，只填你要用的）。</div>
+        <div class="tiny">进你 Fork 的仓库 → <b>Settings → Secrets and variables → Actions → New repository secret</b>，把你在上方「推送渠道」填的 Webhook 按名添加（<code>DINGTALK_WEBHOOK</code> / <code>FEISHU_WEBHOOK</code> / <code>WECOM_WEBHOOK</code> / <code>QYWX_AM</code> / SMTP 系列等，只填你要用的）。</div>
       </div>
       <div class="stepw" style="margin-top:8px">
         <div class="stept">第 3 步 · <b>开启自动推送</b></div>
@@ -334,6 +334,12 @@ const CH=[
    {k:'secret',label:'签名校验 Secret（未开启可留空）',ph:'开启「签名校验」后填',type:'secret'}]},
  {id:'wecom',name:'企业微信群机器人',icon:'W',color:'#00B050',desc:'仅 Webhook；官方接口不允许浏览器跨域直连，实际推送由脚本执行',
   fields:[{k:'webhook',label:'Webhook 地址',ph:'https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=...',type:'text',req:1}]},
+ {id:'qywxapp',name:'企业微信应用',icon:'Q',color:'#7B1FA2',desc:'自建应用；corpid/secret 换 token 后发消息，浏览器不可直连，由脚本执行',
+  fields:[{k:'corpid',label:'企业 ID（corpid）',ph:'ww479cadfqfe8c151f',type:'text',req:1},
+   {k:'corpsecret',label:'应用 Secret（corpsecret）',ph:'应用管理→自建→Secret',type:'secret',req:1},
+   {k:'touser',label:'接收人（touser）',ph:'@all 或成员 id，多个用 | 分隔',type:'text',req:1},
+   {k:'agentid',label:'应用 AgentID',ph:'1000002',type:'text',req:1},
+   {k:'imgid',label:'素材库图片 id',ph:'0=图文消息，1=纯文本消息',type:'text',req:1}]},
  {id:'email',name:'邮箱通知（SMTP）',icon:'@',color:'#E98B2A',desc:'发信需 SMTP 协议，浏览器无法直发；配置保存后由脚本发信',
   fields:[{k:'host',label:'SMTP 服务器',ph:'smtp.qq.com / smtp.139.com',type:'text',req:1},
    {k:'port',label:'端口',ph:'465（SSL）或 587（STARTTLS）',type:'text',req:1},
@@ -343,6 +349,7 @@ const CH=[
 ];
 const PROV=[['全国','quanguo'],['北京','beijing'],['天津','tianjin'],['河北','hebei'],['山西','shanxi'],['内蒙古','neimenggu'],['辽宁','liaoning'],['吉林','jilin'],['黑龙江','heilongjiang'],['上海','shanghai'],['江苏','jiangsu'],['浙江','zhejiang'],['安徽','anhui'],['福建','fujian'],['江西','jiangxi'],['山东','shandong'],['河南','henan'],['湖北','hubei'],['湖南','hunan'],['广东','guangdong'],['广西','guangxi'],['海南','hainan'],['重庆','chongqing'],['四川','sichuan'],['贵州','guizhou'],['云南','yunnan'],['西藏','xizang'],['陕西','shaanxi'],['甘肃','gansu'],['青海','qinghai'],['宁夏','ningxia'],['新疆','xinjiang']];
 const DEF={dingtalk:{enabled:false,webhook:'',secret:'',keyword:''},feishu:{enabled:false,webhook:'',secret:''},wecom:{enabled:false,webhook:''},
+ qywxapp:{enabled:false,corpid:'',corpsecret:'',touser:'',agentid:'',imgid:'0'},
  email:{enabled:false,host:'',port:'465',user:'',pass:'',to:''},
  push:{focus:'jiangxi',siteUrl:'https://amxysw.github.io/carrier-tariff-site/',since:'24',fmt:'detail',skipEmpty:true,mode:'local',focusProvs:['jiangxi','guangdong','zhejiang'],notifyMode:'focus_auto'}};
 let cfg=JSON.parse(JSON.stringify(DEF));
@@ -369,6 +376,7 @@ async function testSend(ch){
  setStat(ch.id,'run','发送中…');
  if(ch.id==='email'){setStat(ch.id,'ok','✓ 校验通过。SMTP 由脚本发信（浏览器无 SMTP 协议），配置已存本地。');return}
  if(ch.id==='wecom'){setStat(ch.id,'warn','企微接口禁止浏览器跨域，无法在此直连测试。配置已保存，导出给脚本后即可推送。');return}
+ if(ch.id==='qywxapp'){setStat(ch.id,'warn','企业微信应用接口禁止浏览器跨域，无法在此直连测试。配置已保存，导出给脚本后即可推送。');return}
  const text=buildText(true);
  try{
   let url=c.webhook.trim(),body={},headers={'Content-Type':'application/json'};
@@ -455,6 +463,7 @@ function secretsList(){
  if(cfg.dingtalk.enabled){L.push(['DINGTALK_WEBHOOK',cfg.dingtalk.webhook]);if(cfg.dingtalk.secret)L.push(['DINGTALK_SECRET',cfg.dingtalk.secret])}
  if(cfg.feishu.enabled){L.push(['FEISHU_WEBHOOK',cfg.feishu.webhook]);if(cfg.feishu.secret)L.push(['FEISHU_SECRET',cfg.feishu.secret])}
  if(cfg.wecom.enabled){L.push(['WECOM_WEBHOOK',cfg.wecom.webhook])}
+ if(cfg.qywxapp.enabled){var q=cfg.qywxapp;L.push(['QYWX_AM',[q.corpid,q.corpsecret,q.touser,q.agentid,q.imgid||'0'].join(',')])}
  if(cfg.email.enabled){[['SMTP_HOST',cfg.email.host],['SMTP_PORT',cfg.email.port],['SMTP_USER',cfg.email.user],['SMTP_PASS',cfg.email.pass],['MAIL_TO',cfg.email.to]].forEach(function(x){L.push(x)})}
  L.push(['FOCUS_SEC',(fpList().length?fpList().join(','):(p.focus||'jiangxi'))]);L.push(['SINCE_HOURS',p.since||'24']);
  if(p.siteUrl)L.push(['SITE_URL',p.siteUrl]);
@@ -475,7 +484,7 @@ function importCfg(text){
 /* ===== 快捷推送 ===== */
 function qEnv(){
  const P=envPairs();
- return P.filter(function(x){return /^(DINGTALK|FEISHU|WECOM|SMTP|MAIL)/.test(x[0])});
+ return P.filter(function(x){return /^(DINGTALK|FEISHU|WECOM|QYWX|SMTP|MAIL)/.test(x[0])});
 }
 function qCmdText(){
  const t=($('qTitle').value||'资费变化通知').trim();
@@ -609,12 +618,13 @@ function envPairs(){
  if(cfg.dingtalk.enabled){if(cfg.dingtalk.webhook)L.push(['DINGTALK_WEBHOOK',cfg.dingtalk.webhook]);if(cfg.dingtalk.secret)L.push(['DINGTALK_SECRET',cfg.dingtalk.secret]);if(cfg.dingtalk.keyword)L.push(['DINGTALK_KEYWORD',cfg.dingtalk.keyword])}
  if(cfg.feishu.enabled){if(cfg.feishu.webhook)L.push(['FEISHU_WEBHOOK',cfg.feishu.webhook]);if(cfg.feishu.secret)L.push(['FEISHU_SECRET',cfg.feishu.secret])}
  if(cfg.wecom.enabled&&cfg.wecom.webhook){L.push(['WECOM_WEBHOOK',cfg.wecom.webhook])}
+ if(cfg.qywxapp.enabled&&cfg.qywxapp.corpid&&cfg.qywxapp.corpsecret&&cfg.qywxapp.touser&&cfg.qywxapp.agentid){var q=cfg.qywxapp;L.push(['QYWX_AM',[q.corpid,q.corpsecret,q.touser,q.agentid,q.imgid||'0'].join(',')])}
  if(cfg.email.enabled){['host','port','user','pass','to'].forEach(function(k){const m={host:'SMTP_HOST',port:'SMTP_PORT',user:'SMTP_USER',pass:'SMTP_PASS',to:'MAIL_TO'};if(cfg.email[k])L.push([m[k],cfg.email[k]])})}
  L.push(['FOCUS_SEC',(fpList().length?fpList().join(','):(p.focus||'jiangxi'))]);L.push(['SINCE_HOURS',p.since||'24']);
  L.push(['SITE_URL',(p.siteUrl||'https://amxysw.github.io/carrier-tariff-site/').trim()]);
  return L;
 }
-function hasChannel(){return envPairs().some(function(x){return /^(DINGTALK|FEISHU|WECOM|SMTP|MAIL)/.test(x[0])})}
+function hasChannel(){return envPairs().some(function(x){return /^(DINGTALK|FEISHU|WECOM|QYWX|SMTP|MAIL)/.test(x[0])})}
 function syncRules(){$('siteUrl').value=cfg.push.siteUrl||'';$('sinceHours').value=cfg.push.since||'24';$('pushFmt').value=cfg.push.fmt;$('pushSkipEmpty').checked=!!cfg.push.skipEmpty}
 load();
 renderChannels();bindChannels();syncRules();renderPrev();

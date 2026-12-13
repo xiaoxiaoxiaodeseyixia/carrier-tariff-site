@@ -19,6 +19,7 @@ push_once.py —— 独立运行一次「拉数据 → 算汇总 → 推送」
     DINGTALK_WEBHOOK=   DINGTALK_SECRET=
     FEISHU_WEBHOOK=     FEISHU_SECRET=
     WECOM_WEBHOOK=
+    QYWX_AM=corpid,corpsecret,touser,agentid,图片id   # 企业微信应用（0=图文/1=纯文本）
     SMTP_HOST=  SMTP_PORT=  SMTP_USER=  SMTP_PASS=  MAIL_TO=
 
     # 数据站点（默认官方站，自建可改）

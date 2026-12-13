@@ -318,7 +318,7 @@ def send_ding(title, text):
 
 
 def send_notify(title, text):
-    """优先用多通道模块（钉钉/飞书/企业微信/邮件）；不可用时退回纯钉钉。"""
+    """优先用多通道模块（钉钉/飞书/企业微信/企业微信应用/邮件）；不可用时退回纯钉钉。"""
     try:
         import notify
         print("使用多通道推送模块 notify.py")
@@ -387,7 +387,7 @@ def main():
             any_cfg = bool(WEBHOOK)
         if not any_cfg:
             print("❌ 一个通道都没配置。请在仓库 Secrets 或 .env 里至少填一个"
-                  "（DINGTALK_WEBHOOK / FEISHU_WEBHOOK / WECOM_WEBHOOK / SMTP_*）。")
+                  "（DINGTALK_WEBHOOK / FEISHU_WEBHOOK / WECOM_WEBHOOK / QYWX_AM / SMTP_*）。")
             return
         res = send_notify(
             "✅ 推送通道配置成功",

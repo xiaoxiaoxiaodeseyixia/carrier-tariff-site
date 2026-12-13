@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""多通道推送：钉钉 / 飞书 / 企业微信机器人 / 邮件
+"""多通道推送：钉钉 / 飞书 / 企业微信机器人 / 企业微信应用 / 邮件
 
 所有凭据均从环境变量读取（GitHub Actions 的 Secrets 或本地 .env），
 代码内不含任何硬编码密钥。
@@ -205,6 +205,104 @@ def send_wecom(title, md):
         return False, str(e)
 
 
+# ─────────────────────── 企业微信应用 ───────────────────────
+def send_qywx_app(title, md):
+    """企业微信「应用」消息推送（区别于上面的群机器人 webhook）。
+
+    凭据来自环境变量 QYWX_AM，五个值以英文逗号分隔：
+        corpid,corpsecret,touser,agentid,素材库图片id
+    其中 touser 填 @all 或成员 id（多个用 | 分隔）；
+    素材库图片 id：
+        0 → 图文消息（news，带封面图与跳转链接）
+        1 → 纯文本消息（text）
+
+    两步走：先用 corpid/corpsecret 换 access_token，再调用 message/send。
+    参考文档：http://note.youdao.com/s/HMiudGkb
+    """
+    raw = _env("QYWX_AM")
+    if not raw:
+        return None
+
+    parts = [p.strip() for p in raw.split(",")]
+    if len(parts) < 4:
+        return False, "QYWX_AM 格式错误，应至少为 corpid,corpsecret,touser,agentid[,图片id]"
+    corpid, corpsecret, touser, agentid = parts[:4]
+    # 第 5 个值缺省按「图文消息」处理（与社区通用约定一致）
+    img_id = parts[4] if len(parts) >= 5 else "0"
+    if not (corpid and corpsecret and touser and agentid):
+        return False, "QYWX_AM 的 corpid/corpsecret/touser/agentid 不能为空"
+
+    try:
+        # 1) 换取 access_token（官方 GET 接口）
+        token_url = ("https://qyapi.weixin.qq.com/cgi-bin/gettoken"
+                     "?corpid=%s&corpsecret=%s"
+                     % (urllib.parse.quote(corpid), urllib.parse.quote(corpsecret)))
+        with urllib.request.urlopen(token_url, timeout=30) as r:
+            token_res = json.load(r)
+        access_token = token_res.get("access_token")
+        if not access_token:
+            return False, "获取 access_token 失败：errcode=%s %s" % (
+                token_res.get("errcode"), token_res.get("errmsg"))
+
+        # 2) 组装消息体：0=图文(news) / 1=纯文本(text)
+        send_url = ("https://qyapi.weixin.qq.com/cgi-bin/message/send"
+                    "?access_token=%s" % urllib.parse.quote(access_token))
+        site = _env("SITE_URL") or "https://amxysw.github.io/carrier-tariff-site/"
+        base = "%s/" % site.rstrip("/")
+
+        agent = int(agentid) if agentid.isdigit() else agentid
+        _id = str(img_id).strip()
+
+        if _id == "1":
+            # 纯文本消息：content 上限 2048 字节，留余量
+            payload = {
+                "touser": touser,
+                "msgtype": "text",
+                "agentid": agent,
+                "text": {"content": _trunc_bytes(md_to_text(md), 2000)},
+                "safe": "0",
+            }
+        elif _id == "0":
+            # 图文消息（news）：标题 ≤128 字节、描述 ≤512 字节
+            # 封面用项目站点自带的 logo，点击跳转到资费站
+            payload = {
+                "touser": touser,
+                "msgtype": "news",
+                "agentid": agent,
+                "news": {"articles": [{
+                    "title": _trunc_bytes(title, 120),
+                    "description": _trunc_bytes(md_to_text(md), 480),
+                    "url": base,
+                    "picurl": base + "logo.png",
+                }]},
+                "safe": "0",
+            }
+        else:
+            # 填了真实素材库图片 media_id：发 mpnews（封面用素材库图片）
+            payload = {
+                "touser": touser,
+                "msgtype": "mpnews",
+                "agentid": agent,
+                "mpnews": {"articles": [{
+                    "title": _trunc_bytes(title, 120),
+                    "thumb_media_id": _id,
+                    "author": "资费监控",
+                    "content_source_url": base,
+                    "content": md_to_html(md),
+                    "digest": _trunc_bytes(md_to_text(md), 100),
+                }]},
+                "safe": "0",
+            }
+
+        res = _post(send_url, payload)
+        ok = res.get("errcode") == 0
+        return ok, "errcode=%s %s" % (res.get("errcode"), res.get("errmsg"))
+    except urllib.error.HTTPError as e:
+        return False, "HTTP %s %s" % (e.code, e.read().decode("utf-8", "ignore")[:150])
+    except Exception as e:
+        return False, str(e)
+
+
 # ───────────────────────── 邮件 ─────────────────────────
 def send_email(title, md):
     host = _env("SMTP_HOST")
@@ -243,6 +341,7 @@ CHANNELS = [
     ("钉钉", "DINGTALK_WEBHOOK", send_dingtalk),
     ("飞书", "FEISHU_WEBHOOK", send_feishu),
     ("企业微信", "WECOM_WEBHOOK", send_wecom),
+    ("企业微信应用", "QYWX_AM", send_qywx_app),
     ("邮件", "SMTP_HOST", send_email),
 ]
 

@@ -279,6 +279,8 @@ jobs:
           FEISHU_SECRET:    ${{ github.event_name == 'workflow_dispatch' && '' || secrets.FEISHU_SECRET }}
           # 企业微信机器人（仅定时推送；手动触发置空跳过）
           WECOM_WEBHOOK:    ${{ github.event_name == 'workflow_dispatch' && '' || secrets.WECOM_WEBHOOK }}
+          # 企业微信应用（corpid,corpsecret,touser,agentid,图片id；0=图文/1=纯文本）
+          QYWX_AM:          ${{ github.event_name == 'workflow_dispatch' && '' || secrets.QYWX_AM }}
           # 邮件（仅定时推送；手动触发置空跳过）
           SMTP_HOST:        ${{ github.event_name == 'workflow_dispatch' && '' || secrets.SMTP_HOST }}
           SMTP_PORT:        ${{ github.event_name == 'workflow_dispatch' && '' || secrets.SMTP_PORT }}

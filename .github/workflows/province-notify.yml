@@ -161,6 +161,7 @@ jobs:
           FEISHU_WEBHOOK:   ${{ secrets.FEISHU_WEBHOOK }}
           FEISHU_SECRET:    ${{ secrets.FEISHU_SECRET }}
           WECOM_WEBHOOK:    ${{ secrets.WECOM_WEBHOOK }}
+          QYWX_AM:          ${{ secrets.QYWX_AM }}
           SMTP_HOST:        ${{ secrets.SMTP_HOST }}
           SMTP_PORT:        ${{ secrets.SMTP_PORT }}
           SMTP_USER:        ${{ secrets.SMTP_USER }}
