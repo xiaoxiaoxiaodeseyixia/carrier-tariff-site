@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """中国电信资费监控管线（可在 GitHub Actions 直接运行，路径全部相对脚本目录）
 
-职责：抓取电信「湖南(600203) + 全国(1000000037)」资费（对齐联通站 JSON schema）
+职责：抓取电信「河北(609906) + 全国(1000000037)」资费（对齐联通站 JSON schema）
       → 与上一版数据 diff → 输出站点数据目录（{scope}.json + latest.json + history.json）。
 说明：其余 29 省 provCode 无公开口径且各省 h5 受瑞数 WAF 拦截，暂无法自动化，预留 SCOPES 可扩展。
 用法:
@@ -20,7 +20,7 @@ UA = "Mozilla/5.0 (Linux; Android 13; SM-S9110) AppleWebKit/537.36 (KHTML, like 
 API = "https://www.189.cn/wapportalweb/wapportalweb/tariffSection.do"
 
 SCOPES = {
-    "hunan": {"prov": "600203", "name": "湖南"},
+    "hunan": {"prov": "609906", "name": "河北"},
     "quanguo": {"prov": "1000000037", "name": "全国"},
 }
 
