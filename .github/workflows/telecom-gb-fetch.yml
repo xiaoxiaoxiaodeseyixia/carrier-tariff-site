@@ -4,7 +4,8 @@ name: Telecom & GB Fetch
 
 on:
   schedule:
-    - cron: "17 1,13 * * *"    # 北京 09:17 / 21:17
+    # - cron: "17 1,13 * * *"    # 北京 09:17 / 21:17
+    - cron: "17 1 * * *"    # 北京 09:17 
   workflow_dispatch:
     inputs:
       mode:
