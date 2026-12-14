@@ -4,7 +4,8 @@ name: Mobile Fetch & Build
 
 on:
   schedule:
-    - cron: "47 0,12 * * *"    # 北京 08:47 / 20:47
+    # - cron: "47 0,12 * * *"    # 北京 08:47 / 20:47
+    - cron: "47 0 * * *"    # 北京 08:47 
   workflow_dispatch:
     inputs:
       mode:
