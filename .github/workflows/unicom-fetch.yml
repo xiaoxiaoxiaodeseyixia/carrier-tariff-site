@@ -3,7 +3,8 @@ name: Unicom Fetch
 
 on:
   schedule:
-    - cron: "37 1,13 * * *"    # 北京 09:37 / 21:37
+    # - cron: "37 1,13 * * *"    # 北京 09:37 / 21:37
+    - cron: "47 1 * * *"    # 北京 09:47 
   workflow_dispatch:
     inputs:
       mode:
