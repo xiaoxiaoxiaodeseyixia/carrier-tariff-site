@@ -55,7 +55,7 @@ function loadAnnounce() {
 
 /* ---------- 板块索引 ---------- */
 let SECTIONS = [];
-let DEF_SECTION = "jiangxi";
+let DEF_SECTION = "hebei";
 const PROV_KEY = "lt_selected_prov";
 const LEGACY_DEFAULT_PROV = "hunan";        // 旧版默认省（湖南 → 江西 迁移用）
 const PROV_MIGRATED_KEY = "lt_prov_migrated_v2";
@@ -1035,7 +1035,7 @@ function initModal() {
 }
 function describeHistory(hist) {
   if (!Array.isArray(hist) || !hist.length) return "";
-  const heads = SECTIONS.length ? SECTIONS : [{ section: "quanguo", name: "全网(全国)" }, { section: "jiangxi", name: "江西" }];
+  const heads = SECTIONS.length ? SECTIONS : [{ section: "quanguo", name: "全网(全国)" }, { section: "hebei", name: "hebei" }];
   return hist.map((r) => {
     const t = esc(r.ts || "变更记录");
     const parts = [];
