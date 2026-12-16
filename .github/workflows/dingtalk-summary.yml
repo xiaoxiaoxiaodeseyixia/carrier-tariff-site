@@ -109,7 +109,7 @@ jobs:
           fi
           FOCUS="${{ github.event.inputs.focus_provs }}"
           [ -n "$FOCUS" ] || FOCUS="${{ vars.FOCUS_PROVS }}"
-          [ -n "$FOCUS" ] || FOCUS="jiangxi,guangdong,zhejiang"
+          [ -n "$FOCUS" ] || FOCUS="hebei,guangdong,zhejiang"
           echo "mode=$MODE"        >> "$GITHUB_OUTPUT"
           echo "focus=$FOCUS"      >> "$GITHUB_OUTPUT"
           echo "模式=$MODE  重点省=$FOCUS"
@@ -297,6 +297,6 @@ jobs:
           # 注意：FOCUS_SEC 已不再用于「筛选推送哪些省」——推送一律列全部
           # 有变化的省，与网站变化历史同源同口径。此变量仅为兼容旧配置保留。
           FOCUS_SEC:        ${{ vars.FOCUS_SEC || '' }}
-          SITE_URL:         ${{ vars.SITE_URL || 'https://amxysw.github.io/carrier-tariff-site/' }}
+          SITE_URL:         ${{ vars.SITE_URL || 'https://xiaoxiaoxiaodeseyixia.github.io/carrier-tariff-site/' }}
           SITE_ROOT:        "."
         run: python3 scripts/dingtalk_summary.py
