@@ -165,7 +165,7 @@ function loadAnnounce() {
 
 /* ---------- 板块索引：SECTIONS / 省份列表（来自 latest.json） ---------- */
 let SECTIONS = [];        // [{section,name,total,updated}]
-let DEF_SECTION = "jiangxi"; // 默认省份
+let DEF_SECTION = "hebei"; // 默认省份jiangxi
 const PROV_KEY = "trf_selected_prov";
 const LEGACY_DEFAULT_PROV = "hunan";        // 旧版默认省（湖南 → 江西 迁移用）
 const PROV_MIGRATED_KEY = "trf_prov_migrated_v2";
