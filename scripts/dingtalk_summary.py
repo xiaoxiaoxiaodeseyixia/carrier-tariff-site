@@ -55,14 +55,14 @@ SITE_ROOT = os.getenv("SITE_ROOT") or "."
 # 明细只列关注的省份（默认江西），其余省份不展示
 # 注意：os.getenv 的默认值只在「变量未设置」时生效；workflow 里通过
 # ${{ vars.FOCUS_SEC }} 传入空串时，默认值不会生效，需显式回退。
-FOCUS_SEC = (os.getenv("FOCUS_SEC", "").strip().lower() or "jiangxi")
+FOCUS_SEC = (os.getenv("FOCUS_SEC", "").strip().lower() or "hebei")
 # 支持多个关注省份（逗号分隔，如 jiangxi,guangdong,zhejiang）。
 # 旧配置只填一个时行为不变；填多个则消息里逐个列出明细。
-FOCUS_LIST = [x.strip() for x in FOCUS_SEC.split(",") if x.strip()] or ["jiangxi"]
+FOCUS_LIST = [x.strip() for x in FOCUS_SEC.split(",") if x.strip()] or ["hebei"]
 # 结尾附带的资费站访问链接
 # 同样注意：workflow 用 ${{ vars.SITE_URL }} 传入，未配置时是空串，
 # os.getenv 默认值不生效，必须显式回退，否则结尾链接整体消失。
-DEFAULT_SITE = "https://amxysw.github.io/carrier-tariff-site/"
+DEFAULT_SITE = "https://xiaoxiaoxiaodeseyixia.github.io/carrier-tariff-site/"
 SITE_URL = (os.getenv("SITE_URL", "").strip().rstrip("/") or DEFAULT_SITE.rstrip("/"))
 # 测试模式：只发一条「配置成功」消息，不读任何数据
 TEST_MODE = "--test" in sys.argv
@@ -76,7 +76,7 @@ SITES = [
 ]
 
 # ── 省级定向推送（Province Notify）──
-# NOTIFY_PROVINCES=jiangxi,fujian 时启用：只统计指定省份的变化，用于每组
+# NOTIFY_PROVINCES=hebei,fujian 时启用：只统计指定省份的变化，用于每组
 # 数小时的盯盘推送（由 province-notify.yml 调用）。为空则走原有「四家全量汇总」。
 # 只统计移动 / 联通：电信与广电不参与省级推送（电信源站无这些省，广电数据口径不同）。
 NOTIFY_PROVINCES = [x.strip().lower() for x in (os.getenv("NOTIFY_PROVINCES") or "").split(",") if x.strip()]
