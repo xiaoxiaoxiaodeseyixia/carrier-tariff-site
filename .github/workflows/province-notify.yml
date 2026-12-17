@@ -170,7 +170,7 @@ jobs:
           SMTP_USER:        ${{ secrets.SMTP_USER }}
           SMTP_PASS:        ${{ secrets.SMTP_PASS }}
           MAIL_TO:          ${{ secrets.MAIL_TO }}
-          SITE_URL:         ${{ vars.SITE_URL || 'https://amxysw.github.io/carrier-tariff-site/' }}
+          SITE_URL:         ${{ vars.SITE_URL || 'https://xiaoxiaoxiaodeseyixia.github.io/carrier-tariff-site/' }}
           SITE_ROOT:        "."
         run: |
           set -e
@@ -183,4 +183,4 @@ jobs:
             PROVS="hebei"
             echo "北京时间 $(TZ=Asia/Shanghai date '+%F %H:%M') → 推送省份: $PROVS"
           fi
-          NOTIFY_PROVINCES="$PROVS" PROVINCE_SINCE_HOURS="2" python3 scripts/dingtalk_summary.py
+          NOTIFY_PROVINCES="$PROVS" PROVINCE_SINCE_HOURS="12" python3 scripts/dingtalk_summary.py
