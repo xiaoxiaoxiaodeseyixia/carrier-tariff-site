@@ -247,7 +247,7 @@ def send_qywx_app(title, md):
         # 2) 组装消息体：0=图文(news) / 1=纯文本(text)
         send_url = ("https://qyapi.weixin.qq.com/cgi-bin/message/send"
                     "?access_token=%s" % urllib.parse.quote(access_token))
-        site = _env("SITE_URL") or "https://amxysw.github.io/carrier-tariff-site/"
+        site = _env("SITE_URL") or "https://xiaoxiaoxiaodeseyixia.github.io/carrier-tariff-site/"
         base = "%s/" % site.rstrip("/")
 
         agent = int(agentid) if agentid.isdigit() else agentid
