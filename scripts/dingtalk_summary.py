@@ -338,7 +338,7 @@ def province_notify(provs):
     try:
         hours = int(os.getenv("PROVINCE_SINCE_HOURS") or "2")
     except ValueError:
-        hours = 2
+        hours = 12
     now = datetime.now(CST)
     since = now - timedelta(hours=hours)
     sec_set = set(provs)
